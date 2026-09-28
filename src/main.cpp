@@ -1,3 +1,9 @@
-//
-// Created by Amy-Jo on 07/09/2026.
-//
+// src/main.cpp
+
+#include <iostream>
+
+int main()
+{
+    std::cout << "Operation FIRE STORM" << std::endl;
+    return 0;
+}
