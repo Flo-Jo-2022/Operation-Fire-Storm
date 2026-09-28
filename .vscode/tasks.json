@@ -12,7 +12,7 @@
                 "-g",
                 "src/main.cpp",
                 "-o",
-                "build/firestorm.exe"
+                "build/firestorm"
             ],
             "options": {
                 "cwd": "${workspaceFolder}"
@@ -22,7 +22,7 @@
                 "isDefault": true
             },
             "problemMatcher": "$gcc",
-            "detail": "Build Operation Firestorm"
+            "detail": "Build Operation Firestorm for Ubuntu"
         }
     ]
 }
