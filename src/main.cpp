@@ -4,6 +4,7 @@
 #include <netinet/in.h>
 #include <unistd.h>
 #include <iostream>
+#include <cstdio>
 
 int main()
 {
@@ -18,7 +19,7 @@ int main()
 
     if (serverSocket == -1) // If the socket cannot be created
     {
-        std::cerr << "Failed to create socket.\n";
+        perror("Failed to create socket.");
         return 1;
     }
 
@@ -42,14 +43,35 @@ int main()
             reinterpret_cast<sockaddr*>(&serverAddress), //Treats the address of the sockaddr_in object as the expected from the API
             sizeof(serverAddress)) == -1) // This is the server address size
     {
-        std::cerr << "Failed to bind socket to port 5733.\n";
+        perror("Failed to bind socket to port 5733.");
         close(serverSocket);
         return 1;
     }
 
     std::cout << "Socket bound to port 5733.\n";
 
+    if (listen(serverSocket, 5) == -1)
+    {
+        perror("Failed to listen on socket");
+        close(serverSocket);
+        return 1;
+    }
 
+    std::cout << "Socket is now listening on port 5733.\n";
+
+    std::cout << "Waiting for a client...\n";
+
+    int clientSocket = accept(serverSocket, nullptr, nullptr);
+
+    if (clientSocket == -1){
+        perror("Failed to accept");
+        close(serverSocket);
+        return 1;
+    }
+
+    std::cout << "Connected to a client..\n";
+    
+    close(clientSocket);
     close(serverSocket); // This returns the resource back to the OS
     return 0;
 }
