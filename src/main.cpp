@@ -1,10 +1,16 @@
 // src/main.cpp
 #include <iostream>
+
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <unistd.h>
 #include <iostream>
+
 #include <cstdio>
+
+#include <vector>
+#include <cstdint>
+
 
 int main()
 {
@@ -69,8 +75,30 @@ int main()
         return 1;
     }
 
-    std::cout << "Connected to a client..\n";
-    
+    std::cout << "Connected to a client!\n";
+
+    u_int8_t buffer[1024];
+    std::vector<uint8_t> receivedData;
+    while(true){ //while(true) is used because it has to be explicitly broken with return or break
+        ssize_t bytesReceived = recv(clientSocket, buffer, sizeof(buffer), 0);
+
+        if (bytesReceived == -1){
+            perror("An error occurred when receiving data");
+            close(clientSocket);
+            close(serverSocket);
+            return 1;
+        }else if (bytesReceived == 0){
+            std::cout << "Client finished sending data\n";
+            break;
+        }
+        else{
+            std::cout << bytesReceived << " bytes recieved!\n";
+            receivedData.insert(receivedData.end(), buffer, buffer + bytesReceived);
+        }      
+    }
+
+    std::cout << "Total bytes received: " << receivedData.size() << "\n";
+
     close(clientSocket);
     close(serverSocket); // This returns the resource back to the OS
     return 0;
