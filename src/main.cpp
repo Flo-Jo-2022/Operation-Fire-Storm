@@ -117,8 +117,27 @@ int main()
 
             std::cout << "Sequence number: "
                     << sequenceNumber << "\n";
-        }
+
+            uint16_t payloadLength =
+                (static_cast<uint16_t>(receivedData[6]) << 8) |
+                receivedData[7];
+
+            std::cout << "Payload length: "
+                    << payloadLength << "\n";
+                    }
+                    
+            size_t requiredSize = CTFS_HEADER_SIZE + payloadLength;
+
+            if (receivedData.size() >= requiredSize)
+            {
+                std::cout << "Complete CTFS transmission received!\n";
+            }
+            else
+            {
+                std::cerr << "Incomplete CTFS transmission.\n";
+            }
     }
+    
 
     close(clientSocket);
     close(serverSocket); // This returns the resource back to the OS
