@@ -1,19 +1,18 @@
 // src/main.cpp
 #include <iostream>
-
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <unistd.h>
 #include <iostream>
-
 #include <cstdio>
-
 #include <vector>
 #include <cstdint>
+#include <map>
 
 
 int main()
 {
+    constexpr size_t CTFS_HEADER_SIZE = 16;
     int serverSocket = socket(AF_INET, SOCK_STREAM, 0);
     /*
     AF_INET --- IPv4
@@ -79,6 +78,7 @@ int main()
 
     u_int8_t buffer[1024];
     std::vector<uint8_t> receivedData;
+    std::map<uint16_t, std::vector<uint8_t>> fragments;
     while(true){ //while(true) is used because it has to be explicitly broken with return or break
         ssize_t bytesReceived = recv(clientSocket, buffer, sizeof(buffer), 0);
 
@@ -98,6 +98,27 @@ int main()
     }
 
     std::cout << "Total bytes received: " << receivedData.size() << "\n";
+
+    if (receivedData.size() >= CTFS_HEADER_SIZE)
+    {
+        bool isCTFS =
+            receivedData[0] == 'C' &&
+            receivedData[1] == 'T' &&
+            receivedData[2] == 'F' &&
+            receivedData[3] == 'S';
+
+        if (isCTFS)
+        {
+            std::cout << "CTFS transmission detected!\n";
+
+            uint16_t sequenceNumber =
+                (static_cast<uint16_t>(receivedData[4]) << 8) |
+                receivedData[5];
+
+            std::cout << "Sequence number: "
+                    << sequenceNumber << "\n";
+        }
+    }
 
     close(clientSocket);
     close(serverSocket); // This returns the resource back to the OS
