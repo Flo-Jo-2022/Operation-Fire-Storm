@@ -131,7 +131,7 @@ int main()
                 if (receivedData.size() >= requiredSize)
                 {
                     std::cout << "Complete CTFS transmission received!\n";
-                    std::vector<uint8_t> payload(receivedData.begin() + CTFS_HEADER_SIZE, receivedData.begin() + requiredSize);
+                    std::vector<uint8_t> payload(receivedData.begin() + offset + CTFS_HEADER_SIZE, receivedData.begin() + recordEnd);
                     fragments[sequenceNumber] = std::move(payload);
                     std::cout << "Stored fragment "<< sequenceNumber << " containing " << fragments[sequenceNumber].size() << " bytes.\n";
 
@@ -152,6 +152,30 @@ int main()
             }
 
         }
+        if (!fragments.empty())
+        {
+            std::ofstream pdfFile("reconstructed.pdf", std::ios::binary);
+            if (!pdfFile)
+            {
+                perror("Failed to create PDF file.");
+                return 1;
+            }
+            for (const auto& [sequenceNumber, payload] : fragments)
+            {
+                pdfFile.write(reinterpret_cast<const char*>(payload.data()),static_cast<std::streamsize>(payload.size()));
+                std::cout << "Written fragment " << sequenceNumber << " to PDF file.\n";
+            }
+            pdfFile.close(); 
+            
+            if (!pdfFile)
+            {
+                perror("Failed to finish writing PDF file.");
+                return 1;
+            }
+
+            std::cout << "Reconstructed PDF file created successfully.\n";
+        }
+
     }
     
 
