@@ -147,7 +147,59 @@ int main()
 
             if (!isCTFS)
             {
-                std::cerr << "Non-CTFS data encountered.\n";
+                std::cout << "Non-CTFS traffic detected!\n";
+
+                int forwardSocket = socket(AF_INET, SOCK_STREAM, 0);
+
+                if (forwardSocket == -1)
+                {
+                    perror("Failed to create forwarding socket");
+                    return 1;
+                }
+
+                sockaddr_in forwardAddress{};
+
+                forwardAddress.sin_family = AF_INET;
+                forwardAddress.sin_port = htons(5744);
+                forwardAddress.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+
+                if (connect(
+                        forwardSocket,
+                        reinterpret_cast<sockaddr*>(&forwardAddress),
+                        sizeof(forwardAddress)
+                    ) == -1)
+                {
+                    perror("Failed to connect to port 5744");
+                    close(forwardSocket);
+                    return 1;
+                }
+
+                std::cout << "Connected to port 5744!\n";
+                
+                size_t bytesToForward = receivedData.size() - offset;
+                size_t bytesSent = 0;
+
+                while (bytesSent < bytesToForward)
+                {
+                    ssize_t result = send(
+                        forwardSocket,
+                        receivedData.data() + offset + bytesSent,
+                        bytesToForward - bytesSent,
+                        0
+                    );
+
+                    if (result <= 0)
+                    {
+                        perror("Failed to forward data");
+                        break;
+                    }
+
+                    bytesSent += static_cast<size_t>(result);
+                }
+
+                std::cout << "Forwarded " << bytesSent
+                        << " bytes to port 5744.\n";
+                close(forwardSocket);
                 break;
             }
 
