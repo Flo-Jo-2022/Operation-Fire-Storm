@@ -8,10 +8,12 @@
 #include <vector>
 #include <cstdint>
 #include <map>
+#include <fstream>
 
 
 int main()
 {
+    size_t offset = 0;
     constexpr size_t CTFS_HEADER_SIZE = 16;
     int serverSocket = socket(AF_INET, SOCK_STREAM, 0);
     /*
@@ -101,41 +103,55 @@ int main()
 
     if (receivedData.size() >= CTFS_HEADER_SIZE)
     {
-        bool isCTFS =
-            receivedData[0] == 'C' &&
-            receivedData[1] == 'T' &&
-            receivedData[2] == 'F' &&
-            receivedData[3] == 'S';
 
-        if (isCTFS)
+        while (receivedData.size() - offset >= CTFS_HEADER_SIZE)
         {
-            std::cout << "CTFS transmission detected!\n";
-
-            uint16_t sequenceNumber =
-                (static_cast<uint16_t>(receivedData[4]) << 8) |
-                receivedData[5];
-
-            std::cout << "Sequence number: "
-                    << sequenceNumber << "\n";
-
             uint16_t payloadLength =
-                (static_cast<uint16_t>(receivedData[6]) << 8) |
-                receivedData[7];
+                    (static_cast<uint16_t>(receivedData[offset + 6]) << 8) |
+                    receivedData[offset + 7];       
 
-            std::cout << "Payload length: "
-                    << payloadLength << "\n";
-                    }
-                    
-            size_t requiredSize = CTFS_HEADER_SIZE + payloadLength;
+            size_t recordEnd = offset + CTFS_HEADER_SIZE + payloadLength;
 
-            if (receivedData.size() >= requiredSize)
+            bool isCTFS =
+                receivedData[offset] == 'C' &&
+                receivedData[offset + 1] == 'T' &&
+                receivedData[offset + 2] == 'F' &&
+                receivedData[offset + 3] == 'S';
+
+            
+            if (isCTFS)
             {
-                std::cout << "Complete CTFS transmission received!\n";
+
+                uint16_t sequenceNumber =
+                    (static_cast<uint16_t>(receivedData[offset + 4]) << 8) |
+                    receivedData[offset + 5];
+                      
+                size_t requiredSize = CTFS_HEADER_SIZE + payloadLength;
+
+                if (receivedData.size() >= requiredSize)
+                {
+                    std::cout << "Complete CTFS transmission received!\n";
+                    std::vector<uint8_t> payload(receivedData.begin() + CTFS_HEADER_SIZE, receivedData.begin() + requiredSize);
+                    fragments[sequenceNumber] = std::move(payload);
+                    std::cout << "Stored fragment "<< sequenceNumber << " containing " << fragments[sequenceNumber].size() << " bytes.\n";
+
+                    offset = recordEnd;
+                }
+                else
+                {
+                    perror("Incomplete CTFS transmission.");
+                }
+
+                // After successfully processing the record:
             }
-            else
+
+            if (!isCTFS)
             {
-                std::cerr << "Incomplete CTFS transmission.\n";
+                std::cerr << "Non-CTFS data encountered.\n";
+                break;
             }
+
+        }
     }
     
 
