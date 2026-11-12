@@ -247,6 +247,12 @@ int main()
 
         if (isCTFS) // If a CTFS transmission is detected, it processes the CTFS header and payload.
         {
+            if (remaining < CTFS_HEADER_SIZE) // If there are not enough bytes remaining to read the complete CTFS header, it prints an error message and breaks out of the loop to stop processing data.
+            {
+                perror("Incomplete CTFS header.");
+                break;
+            }
+
             uint16_t payloadLength =(static_cast<uint16_t>(receivedData[offset + 6]) << 8) | receivedData[offset + 7];     
             /* 
             Extracts the payload length from the CTFS header. 
@@ -256,12 +262,6 @@ int main()
             */
             size_t recordEnd = offset + CTFS_HEADER_SIZE + payloadLength;
             // Calculates the end position of the current CTFS record (header + payload) based on the current offset, the size of the CTFS header, and the extracted payload length.
-
-            if (remaining < CTFS_HEADER_SIZE) // If there are not enough bytes remaining to read the complete CTFS header, it prints an error message and breaks out of the loop to stop processing data.
-            {
-                perror("Incomplete CTFS header.");
-                break;
-            }
 
             uint16_t sequenceNumber = (static_cast<uint16_t>(receivedData[offset + 4]) << 8) | receivedData[offset + 5];
             // Extracts the sequence number from the CTFS header. The sequence number is stored in bytes 4 and 5 of the header, with byte 4 being the high byte and byte 5 being the low byte.
@@ -333,7 +333,10 @@ int main()
                // If the forwarding fails, it prints an error message and breaks out of the loop to stop processing data.
 
                 perror("Failed to forward non-CTFS data.");
-                break;
+                
+                close(clientSocket);
+                close(serverSocket);
+                return 1;
             }
 
             continue; // Continues to the next iteration of the outer while loop to process any remaining data in the receivedData vector, starting from the updated offset.
@@ -345,6 +348,9 @@ int main()
         // After processing all received data, it calls the constructPDF function to reconstruct a PDF file from the collected fragments. 
         // If the PDF reconstruction fails (i.e., the function returns a non-zero value), it prints an error message.
         perror("PDF reconstruction failed.");
+        close(clientSocket);
+        close(serverSocket);
+        return 1;
     }
 
 // Close sockets
