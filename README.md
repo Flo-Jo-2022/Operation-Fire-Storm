@@ -20,7 +20,12 @@ Operational data is collected, stored and arranged to assemble a PDF which is th
 ---
 
 ## Requirements
+The following is required to run this program:
+- Operating System: Linux (this program was built and tested using Ubuntu 24.04 via WSL)
+- Compiler: GCC (g++) with C++17 support (g++ version 15.2.0 was used during development to compile the program for tests)
+- This program also requires a terminal environment capable of executing the compilation command
 
+No external C++ libraries are used in this program
 
 ---
 
