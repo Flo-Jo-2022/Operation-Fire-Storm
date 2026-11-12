@@ -44,6 +44,7 @@ To start the program run this command:
 ./build/firestorm
 ```
 The terminal should show that a socket has been created, bound to port 5733 and is now listening for any incoming packets. The program should then output that it is waiting for a client (as shown in the image below).
+
 ![alt text](readme_images/image.png)
 
 In another terminal window, run the program that would be sending the packets. In this case, I ran the test.py file provided by CoreTech using
@@ -51,13 +52,17 @@ In another terminal window, run the program that would be sending the packets. I
 python3 test.py
 ```
 I ran this command whilst in the fire-storm-main directory, as shown below.
+
 ![alt text](readme_images/image-1.png)
 
 The terminal running this program should then recieve the packets, and start displaying that it has recieved data. Once the client stops sending data, the program parses the data - checking for the operational data that use the CTFS custom header - and then either forwards the data to port 5744 or stores the data as a fragment. The program then arranges the framents and writes them to a pdf. The final line should be "Reconstructed PDF file created successfully" as shown in the image below.
+
 ![alt text](readme_images/image-2.png)
 
 Once the program has ended a PDF named reconstructed.pdf should be present in the main directory.
+
 ---
+
 ## Verification
 
 
