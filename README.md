@@ -72,7 +72,7 @@ Throughout the development of this program, manual tests were conducted to ensur
 - Sending fake CTFS packets to see if the CTFS packets were being identified
 - Sending a mix of non-CTFS packets and CTFS packets, to check if the program stored and assembled a "PDF" out of CTFS data and forwarded the rest to port 5744 (This is shown in the image below)
 
-![testing filtering non operational and operational packets](readme_images/image-3.png)
+![testing filtering non operational and operational packets](readme_images/image3.png)
 
 ### CoreTech Test
 
@@ -82,7 +82,7 @@ The image below shows the first time running the CoreTech test files.
 ![failed coretech test](readme_images/image4.png)
 
 The reason for this error happened to be that port 5744 was already in use (due to another terminal having a persistent listener set up on that port) and therefore the test couldn't connect to the port. Once the listener had been deactivated, the test passed - as shown in the images used for running the program.
- 
+
 ---
 
 ## Implementation Details
