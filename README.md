@@ -13,7 +13,7 @@
 ---
 ## Overview
 ### What does this program do?
-This program intercepts packets incoming over TCP on port 5733, and then determines whether the data is operational or not.
+This program receives data packets over TCP on port 5733, and then determines whether the data is operational or not.
 Non-operational data is then forwarded to port 5744.
 Operational data is collected, stored and arranged to assemble a PDF which is then outputted as "reconstructed.pdf".
 
@@ -55,7 +55,7 @@ I ran this command whilst in the fire-storm-main directory, as shown below.
 
 ![run firestorm test](readme_images/image-1.png)
 
-The terminal running this program should then recieve the packets, and start displaying that it has recieved data. Once the client stops sending data, the program parses the data - checking for the operational data that use the CTFS custom header - and then either forwards the data to port 5744 or stores the data as a fragment. The program then arranges the framents and writes them to a pdf. The final line should be "Reconstructed PDF file created successfully" as shown in the image below.
+The terminal running this program should then receive the packets, and start displaying that it has received data. Once the client stops sending data, the program parses the data - checking for the operational data that use the CTFS custom header - and then either forwards the data to port 5744 or stores the data as a fragment. The program then arranges the framents and writes them to a pdf. The final line should be "Reconstructed PDF file created successfully" as shown in the image below.
 
 ![demo](readme_images/image-2.png)
 
@@ -81,7 +81,9 @@ The image below shows the first time running the CoreTech test files.
 
 ![failed coretech test](readme_images/image4.png)
 
-The reason for this error happened to be that port 5744 was already in use (due to another terminal having a persistent listener set up on that port) and therefore the test couldn't connect to the port. Once the listener had been deactivated, the test passed - as shown in the images used for running the program.
+The reason for this error happened to be that port 5744 was already in use (due to another terminal having a persistent listener set up on that port) and therefore the test couldn't connect to the port. Once the listener had been deactivated, the test passed - as shown below.
+
+![passed coretech test](readme_images/image5.png)
 
 ---
 
