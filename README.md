@@ -87,3 +87,12 @@ The reason for this error happened to be that port 5744 was already in use (due 
 
 ## Implementation Details
 
+This program was implemented in C++17 using POSIX sockets for TCP communication. The program listens on port 5733 and stores the received data in a dynamically sized byte vector before processing it.
+
+Incoming data is checked to identify CTFS records using their magic bytes. Each record contains a 16-byte header, from which both the sequence number and payload length are extracted using big-endian byte order.
+
+CTFS payloads are stored in a `std::map`, which allows the fragments to be ordered by their sequence numbers before they are written to `reconstructed.pdf` in binary mode. Non-CTFS data is forwarded to port 5744 using a separate TCP connection.
+
+This program also includes checks for socket failures, incomplete transmissions and any file-writing errors. 
+
+Additional information about each operation is provided through comments in `src/main.cpp`.
