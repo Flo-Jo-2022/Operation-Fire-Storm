@@ -248,8 +248,12 @@ int main()
         if (isCTFS) // If a CTFS transmission is detected, it processes the CTFS header and payload.
         {
             uint16_t payloadLength =(static_cast<uint16_t>(receivedData[offset + 6]) << 8) | receivedData[offset + 7];     
-            // Extracts the payload length from the CTFS header. The payload length is stored in bytes 6 and 7 of the header, with byte 6 being the high byte and byte 7 being the low byte. 
-            // The two bytes are combined to form a 16-bit unsigned integer representing the length of the payload.  
+            /* 
+            Extracts the payload length from the CTFS header. 
+            The payload length is stored in bytes 6 and 7 of the header, with byte 6 being the high byte and byte 7 being the low byte. 
+            The two bytes are combined to form a 16-bit unsigned integer representing the length of the payload.  
+            The static_cast<uint16_t> is used to ensure that the bytes are treated as unsigned 16-bit integers before performing the operations.
+            */
             size_t recordEnd = offset + CTFS_HEADER_SIZE + payloadLength;
             // Calculates the end position of the current CTFS record (header + payload) based on the current offset, the size of the CTFS header, and the extracted payload length.
 

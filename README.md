@@ -45,7 +45,7 @@ To start the program run this command:
 ```
 The terminal should show that a socket has been created, bound to port 5733 and is now listening for any incoming packets. The program should then output that it is waiting for a client (as shown in the image below).
 
-![alt text](readme_images/image.png)
+![start program](readme_images/image.png)
 
 In another terminal window, run the program that would be sending the packets. In this case, I ran the test.py file provided by CoreTech using
 ```
@@ -53,19 +53,37 @@ python3 test.py
 ```
 I ran this command whilst in the fire-storm-main directory, as shown below.
 
-![alt text](readme_images/image-1.png)
+![run firestorm test](readme_images/image-1.png)
 
 The terminal running this program should then recieve the packets, and start displaying that it has recieved data. Once the client stops sending data, the program parses the data - checking for the operational data that use the CTFS custom header - and then either forwards the data to port 5744 or stores the data as a fragment. The program then arranges the framents and writes them to a pdf. The final line should be "Reconstructed PDF file created successfully" as shown in the image below.
 
-![alt text](readme_images/image-2.png)
+![demo](readme_images/image-2.png)
 
 Once the program has ended a PDF named reconstructed.pdf should be present in the main directory.
 
 ---
 
 ## Verification
+This program is verified through testing locally during development and through running the provided CoreTech test files.
+### Local Testing
 
+Throughout the development of this program, manual tests were conducted to ensure that the code written worked as expected. These tests included:
+- Running the script to check if it would create a socket, bind it to port 5733 and listen for packets
+- Sending fake CTFS packets to see if the CTFS packets were being identified
+- Sending a mix of non-CTFS packets and CTFS packets, to check if the program stored and assembled a "PDF" out of CTFS data and forwarded the rest to port 5744 (This is shown in the image below)
 
+![testing filtering non operational and operational packets](readme_images/image-3.png)
+
+### CoreTech Test
+
+Once it had been confirmed through local testing that the program could cycle through the packets, send non-operational data to port 5744, store operational data and then reconstruct a PDF, the program was then tested using the test files that CoreTech had provided.
+The image below shows the first time running the CoreTech test files. 
+
+![failed coretech test](readme_images/image4.png)
+
+The reason for this error happened to be that port 5744 was already in use (due to another terminal having a persistent listener set up on that port) and therefore the test couldn't connect to the port. Once the listener had been deactivated, the test passed - as shown in the images used for running the program.
+ 
 ---
+
 ## Implementation Details
 
